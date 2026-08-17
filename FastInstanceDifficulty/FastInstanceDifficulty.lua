@@ -176,11 +176,15 @@ f:SetScript("OnEvent", function(self, event, ...)
 		color = ChatTypeInfo["GUILD"]
 	elseif instanceType == "pvp" then
 		color = ChatTypeInfo["BG_SYSTEM_" .. strupper(UnitFactionGroup("player") or "NEUTRAL")]
-	elseif instanceType == "scenario" then
+	elseif instanceType == "scenario" or instanceType == "neighborhood" then
 		color = ChatTypeInfo["INSTANCE_CHAT"]
 	else
 		color = ChatTypeInfo[strupper(instanceType)]
 	end
+
+	-- Some newer/unknown instance types do not have a matching ChatTypeInfo entry.
+	-- Always fall back to a valid color so the broker text can still be updated.
+	color = color or ChatTypeInfo["INSTANCE_CHAT"] or ChatTypeInfo["SYSTEM"] or { r = 1, g = 1, b = 1 }
 
 	if instanceType == "pvp" then
 		obj.text = format("|cff%02x%02x%02x%d|r", color.r * 255, color.g * 255, color.b * 255,
